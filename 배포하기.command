@@ -8,6 +8,9 @@ python3 표지만들기.py || { echo "표지 만들기 실패."; read -n 1 -s; e
 
 echo
 echo "2) 올리는 중…"
+# 마감일 자동 잠금이 인터넷 쪽에 커밋을 남겼을 수 있어, 먼저 그걸 받아옵니다.
+# (이걸 안 하면 아래 push 가 거부되고 "인터넷 연결 확인"이라는 엉뚱한 안내가 뜹니다)
+git pull -q --rebase origin main 2>/dev/null || true
 git add -A
 if git diff --cached --quiet; then
   echo "   바뀐 게 없어요. 그대로 둡니다."
