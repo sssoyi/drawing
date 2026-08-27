@@ -2,6 +2,21 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* 나눔 마감일이 지나면 안내 페이지로 보냅니다.
+   소희님은 주소 뒤에 ?me 를 한 번만 붙이면 이 브라우저에서는 계속 그대로 보입니다.
+   (손님 눈으로 확인하려면 ?me=off) */
+(function () {
+  var deadline = "2026-09-03";
+  try {
+    if (/[?&]me(=|&|$)/.test(location.search)) localStorage.setItem('lm_owner', '1');
+    if (/[?&]me=off/.test(location.search)) localStorage.removeItem('lm_owner');
+    if (localStorage.getItem('lm_owner') === '1') return;
+  } catch (e) {}
+  var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);  /* 한국 시간 */
+  if (today >= deadline) location.replace('마감안내.html');
+})();
+</script>
 <title>엄마가 먼저 찾는 럭키마미 그림 도안</title>
 <meta name="description" content="공룡 · 바다동물 · 중장비 · 긴급차량 · 탈것 도안을 무료로 나눕니다. 바로 출력해서 아이와 함께 그려보세요.">
 <link rel="canonical" href="https://luckyyymommy.com/drawing/">

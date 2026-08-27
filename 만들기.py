@@ -26,6 +26,23 @@ VIDEO_DIR = os.path.join(HERE, "영상")
 POSTER_DIR = os.path.join(HERE, "포스터")
 OUT = os.path.join(HERE, "index.html")  # 웹에 올리려면 이름이 index.html 이어야 함
 
+# ── 나눔 마감일 ────────────────────────────────────────────────
+# '마감일.txt' 에 적힌 날(한국 시간)이 되면 도안 대신 '마감안내.html' 이 올라갑니다.
+# 다시 열고 싶으면 그 파일의 날짜를 미래로 바꾸고 '배포하기.command' 를 누르세요.
+DEADLINE_FILE = os.path.join(HERE, "마감일.txt")
+CLOSED_PAGE = os.path.join(HERE, "마감안내.html")
+DEADLINE = open(DEADLINE_FILE, encoding="utf-8").read().strip()
+
+import datetime as _dt
+_today = (_dt.datetime.now(_dt.timezone.utc)
+          + _dt.timedelta(hours=9)).strftime("%Y-%m-%d")   # 한국 시간
+if _today >= DEADLINE:
+    shutil.copyfile(CLOSED_PAGE, OUT)
+    print("나눔 마감일(%s)이 지나서 도안 대신 '나눔이 끝났어요' 안내를 내보냅니다." % DEADLINE)
+    print("다시 열려면 '마감일.txt' 의 날짜를 미래로 바꾸고 다시 실행하세요.")
+    raise SystemExit(0)
+print("나눔 마감일: %s (그때까지 열려 있습니다)" % DEADLINE)
+
 # 제목은 두 줄. 윗줄에 손그림 밑줄이 들어갑니다.
 TITLE_TOP = "엄마가 먼저 찾는"
 TITLE_MAIN = "럭키마미 그림 도안"
@@ -421,6 +438,21 @@ TPL = r"""<!doctype html>
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* 나눔 마감일이 지나면 안내 페이지로 보냅니다.
+   소희님은 주소 뒤에 ?me 를 한 번만 붙이면 이 브라우저에서는 계속 그대로 보입니다.
+   (손님 눈으로 확인하려면 ?me=off) */
+(function () {
+  var deadline = "__DEADLINE__";
+  try {
+    if (/[?&]me(=|&|$)/.test(location.search)) localStorage.setItem('lm_owner', '1');
+    if (/[?&]me=off/.test(location.search)) localStorage.removeItem('lm_owner');
+    if (localStorage.getItem('lm_owner') === '1') return;
+  } catch (e) {}
+  var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);  /* 한국 시간 */
+  if (today >= deadline) location.replace('마감안내.html');
+})();
+</script>
 <title>__TITLE__</title>
 <meta name="description" content="__OG_DESC__">
 <link rel="canonical" href="__PAGE_URL__">
@@ -1219,6 +1251,7 @@ page = (TPL
         .replace("__TITLE_MAIN__", html.escape(TITLE_MAIN))
         .replace("__TITLE__", html.escape(PAGE_TITLE))
         .replace("__PAGE_URL__", html.escape(PAGE_URL))
+        .replace("__DEADLINE__", DEADLINE)
         .replace("__OG_IMAGE__", html.escape(OG_IMAGE + "?v=" + OG_VERSION))
         .replace("__OG_DESC__", html.escape(OG_DESC))
         .replace("__SUB__", PAGE_SUB)

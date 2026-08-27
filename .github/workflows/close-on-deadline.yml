@@ -1,0 +1,59 @@
+# 마감일이 되면 도안 페이지를 자동으로 내립니다.
+#
+# 매일 한 번 새벽에 깨어나서 '마감일.txt' 의 날짜를 한국 시간 기준으로 확인하고,
+# 그 날이 지났으면 index.html 을 '마감안내.html' 로 갈아끼웁니다.
+# 그러면 도안 그림이 인터넷에서 실제로 사라집니다. (원본은 맥에 그대로 있습니다)
+#
+# 다시 열고 싶으면: '마감일.txt' 를 미래 날짜로 바꾸고 '배포하기.command' 를 누르세요.
+name: 마감일에 도안 내리기
+
+on:
+  schedule:
+    - cron: '20 15 * * *'   # 매일 00:20 (한국 시간)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '실제로 바꾸지 않고 확인만 (true/false)'
+        default: 'true'
+
+permissions:
+  contents: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 마감일 확인하고 갈아끼우기
+        env:
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          set -eu
+
+          deadline=$(tr -d '[:space:]' < 마감일.txt)
+          today=$(TZ=Asia/Seoul date +%F)
+          echo "오늘(한국): $today / 마감일: $deadline"
+
+          if [ "$today" \< "$deadline" ]; then
+            echo "아직 나눔 기간입니다. 그대로 둡니다."
+            exit 0
+          fi
+
+          if cmp -s index.html 마감안내.html; then
+            echo "이미 마감 처리돼 있습니다."
+            exit 0
+          fi
+
+          if [ "${DRY_RUN:-false}" = "true" ]; then
+            echo "[확인만] 지금이라면 index.html 을 마감안내.html 로 갈아끼웠을 겁니다."
+            exit 0
+          fi
+
+          cp 마감안내.html index.html
+          git config user.name  'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m "나눔 마감 ($deadline) — 도안 페이지 내림"
+          git push
+          echo "마감 처리 완료."
