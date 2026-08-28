@@ -1330,6 +1330,13 @@ __F_STEPS__
              : 'desktop';
 
   function referrer() {
+    // 인스타 앱 안에서 열면 브라우저가 출처를 지워버려 전부 'direct' 로 보인다.
+    // 그래서 주소 뒤에 ?from=insta 같은 표시를 붙였으면 그걸 먼저 믿는다.
+    // (프로필 링크는 ?from=insta, 스토리는 ?from=story 처럼 나눠 붙이면 구분된다)
+    try {
+      var m = location.search.match(/[?&]from=([A-Za-z0-9_-]{1,20})/);
+      if (m) return m[1];
+    } catch (e) {}
     var r = document.referrer || '';
     if (!r) return 'direct';
     if (/instagram/i.test(r)) return 'instagram';
