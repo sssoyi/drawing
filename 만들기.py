@@ -77,6 +77,16 @@ TERMS = ("도안은 마음껏 출력해서 아이와 즐겁게 사용해 주세�
 SHEET_CREDIT = "ⓒ luckyyy.mommy"   # 도안 A4 맨 아래에 작게 들어가는 한 줄
 INSTAGRAM_URL = "https://www.instagram.com/luckyyy.mommy/"
 
+# ── 행동 로그 (Supabase) ───────────────────────────────────────
+# 몇 명이 왔고 어떤 도안을 받아갔는지 기록합니다. 사람을 알아보는 정보는 안 담습니다.
+# 두 칸이 비어 있으면 기록을 아예 안 합니다(페이지는 똑같이 동작합니다).
+#   1. supabase.com 에서 프로젝트를 만들고
+#   2. schema.sql 을 SQL Editor 에 붙여넣고 Run
+#   3. Settings > API 의 Project URL 과 anon public 키를 아래에 붙여넣기
+# anon 키는 공개돼도 되는 값입니다. 쓰기 전용이라 아무도 기록을 못 읽습니다.
+TRACK_URL = "https://kkznsnhuqwqxudektqhk.supabase.co"
+TRACK_KEY = "sb_publishable_A60CIRs87ALGy6ET0jMimA_6wuoxaxv"
+
 # 맨 아래 '인증샷 보내주세요' 칸
 FUNNEL_TITLE = "럭키마미 도안 200% 즐기는 방법!"
 # " | " 를 넣은 자리에서 줄이 바뀝니다.
@@ -1264,6 +1274,122 @@ __F_STEPS__
   });
 })();
 </script>
+
+<!-- ────────────────────────────────────────────────────────────────
+     행동 로그. 몇 명이 왔고 어떤 도안을 받아갔는지만 남깁니다.
+     이 덩어리는 페이지 맨 끝에 따로 떨어져 있고, 위쪽 기능(받기·영상·공유)의
+     코드를 전혀 건드리지 않습니다. 문서에 클릭을 엿듣는 리스너 하나를 더 얹을 뿐이라
+     여기서 무슨 일이 나도 받기 버튼은 그대로 동작합니다.
+     TRACK_URL / TRACK_KEY 가 비어 있으면 통째로 아무 일도 안 합니다.
+─────────────────────────────────────────────────────────────────── -->
+<script>
+(function () {
+  var URL_ = "__TRACK_URL__", KEY = "__TRACK_KEY__";
+  if (!URL_ || !KEY) return;                       // 아직 설정 전 — 조용히 끝
+
+  try {
+    // 소희님 본인 방문은 통계에 안 넣는다 (?me 로 켜둔 브라우저)
+    if (localStorage.getItem('lm_owner') === '1') return;
+  } catch (e) {}
+
+  var API = URL_.replace(/\/+$/, '') + '/rest/v1/events';
+
+  function send(row) {
+    try {
+      row.session = sid; row.visit = visit;
+      row.device = device; row.w = innerWidth; row.h = innerHeight;
+      fetch(API, {
+        method: 'POST',
+        keepalive: true,                            // 페이지를 닫는 중에도 나간다
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': KEY, 'Authorization': 'Bearer ' + KEY,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(row)
+      }).catch(function () {});                     // 실패해도 화면엔 아무 일 없음
+    } catch (e) {}
+  }
+
+  // ---- 이 브라우저를 구분할 무작위 글자. 사람 정보가 아니다 ----
+  var sid, visit = 1;
+  try {
+    sid = localStorage.getItem('lm_sid');
+    if (!sid) {
+      sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem('lm_sid', sid);
+    }
+    visit = (parseInt(localStorage.getItem('lm_visit') || '0', 10) || 0) + 1;
+    localStorage.setItem('lm_visit', String(visit));
+  } catch (e) {
+    sid = 'no-storage-' + Math.random().toString(36).slice(2);
+  }
+
+  var device = window.matchMedia('(hover: none) and (pointer: coarse)').matches
+             ? (Math.min(innerWidth, innerHeight) >= 700 ? 'tablet' : 'phone')
+             : 'desktop';
+
+  function referrer() {
+    var r = document.referrer || '';
+    if (!r) return 'direct';
+    if (/instagram/i.test(r)) return 'instagram';
+    if (/kakao|daum/i.test(r)) return 'kakao';
+    if (/naver/i.test(r)) return 'naver';
+    if (/google|bing/i.test(r)) return 'search';
+    try { return r.split('/')[2] || 'other'; } catch (e) { return 'other'; }
+  }
+
+  send({ name: 'open', ref: referrer() });
+
+  // ---- 클릭 엿듣기 ----
+  // capture 단계에서 '보기만' 한다. preventDefault 도, stopPropagation 도 안 한다.
+  var got = 0;
+  document.addEventListener('click', function (e) {
+    try {
+      var t = e.target;
+      if (!t || !t.closest) return;
+
+      var item = t.closest('.item');
+      if (item && t.closest('a[download]')) {
+        var cap = item.querySelector('.cap-name');
+        got++;
+        send({ name: 'sheet', sheet: cap ? cap.textContent.trim() : null });
+        return;
+      }
+      if (t.closest('#dl-all'))     { got++; send({ name: 'sheet_all' }); return; }
+      if (t.closest('#dl-vids'))    { send({ name: 'video_all' });        return; }
+      if (t.closest('a.vdl'))       { send({ name: 'video' });            return; }
+      if (t.closest('#share-page')) { send({ name: 'share' });            return; }
+      var a = t.closest('a[href*="instagram.com"]');
+      if (a)                        { send({ name: 'insta' });            return; }
+    } catch (err) {}
+  }, true);
+
+  // ---- 얼마나 머물다 가나 / 어디까지 내려봤나 ----
+  var t0 = Date.now(), deepest = 0;
+  addEventListener('scroll', function () {
+    try {
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (h > 0) deepest = Math.max(deepest, Math.round(scrollY / h * 100));
+    } catch (e) {}
+  }, { passive: true });
+
+  var left = false;
+  function leave() {
+    if (left) return; left = true;
+    send({
+      name: 'leave',
+      seconds: Math.round((Date.now() - t0) / 1000),
+      scroll: deepest, sheets: got
+    });
+  }
+  // 휴대폰은 창을 닫을 때 unload 가 안 뜨는 경우가 많아 visibilitychange 로 잡는다
+  addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') leave();
+  });
+  addEventListener('pagehide', leave);
+})();
+</script>
 </html>
 """
 
@@ -1274,6 +1400,8 @@ page = (TPL
         .replace("__TITLE__", html.escape(PAGE_TITLE))
         .replace("__PAGE_URL__", html.escape(PAGE_URL))
         .replace("__DEADLINE__", DEADLINE)
+        .replace("__TRACK_URL__", TRACK_URL)
+        .replace("__TRACK_KEY__", TRACK_KEY)
         .replace("__OG_IMAGE__", html.escape(OG_IMAGE + "?v=" + OG_VERSION))
         .replace("__OG_DESC__", html.escape(OG_DESC))
         .replace("__SUB__", PAGE_SUB)
