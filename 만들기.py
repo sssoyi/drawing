@@ -33,6 +33,13 @@ DEADLINE_FILE = os.path.join(HERE, "마감일.txt")
 CLOSED_PAGE = os.path.join(HERE, "마감안내.html")
 DEADLINE = open(DEADLINE_FILE, encoding="utf-8").read().strip()
 
+
+def _prev_day(d):
+    """마감일은 '닫히는 첫날'이라, 사람이 읽을 때는 그 전날까지 열려 있는 셈이다."""
+    import datetime
+    return (datetime.date.fromisoformat(d) - datetime.timedelta(days=1)).isoformat()
+
+
 import datetime as _dt
 _today = (_dt.datetime.now(_dt.timezone.utc)
           + _dt.timedelta(hours=9)).strftime("%Y-%m-%d")   # 한국 시간
@@ -41,7 +48,8 @@ if _today >= DEADLINE:
     print("나눔 마감일(%s)이 지나서 도안 대신 '나눔이 끝났어요' 안내를 내보냅니다." % DEADLINE)
     print("다시 열려면 '마감일.txt' 의 날짜를 미래로 바꾸고 다시 실행하세요.")
     raise SystemExit(0)
-print("나눔 마감일: %s (그때까지 열려 있습니다)" % DEADLINE)
+print("나눔 마감일: %s — 이 날 0시에 닫힙니다. 즉 %s 까지 열려 있습니다."
+      % (DEADLINE, _prev_day(DEADLINE)))
 
 # 제목은 두 줄. 윗줄에 손그림 밑줄이 들어갑니다.
 TITLE_TOP = "엄마가 먼저 찾는"
@@ -456,6 +464,12 @@ TPL = r"""<!doctype html>
 <title>__TITLE__</title>
 <meta name="description" content="__OG_DESC__">
 <link rel="canonical" href="__PAGE_URL__">
+<!-- 홈 화면에 추가했을 때 배경화면에 놓이는 아이콘. 없으면 아이폰이 페이지를 찍어 잘라 넣습니다.
+     그림은 아이콘만들기.py 가 도안이미지/08-고래.png 로 만듭니다. -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<!-- 홈 화면 아이콘 밑에 붙는 이름. 안 적으면 위 <title> 이 길게 잘려 들어갑니다. -->
+<meta name="apple-mobile-web-app-title" content="럭키마미 도안">
 <!-- 링크 미리보기(카톡·인스타 DM·페북·문자). 주소는 반드시 전체 주소여야 합니다. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="럭키마미">

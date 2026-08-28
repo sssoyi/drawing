@@ -7,7 +7,7 @@
    소희님은 주소 뒤에 ?me 를 한 번만 붙이면 이 브라우저에서는 계속 그대로 보입니다.
    (손님 눈으로 확인하려면 ?me=off) */
 (function () {
-  var deadline = "2026-09-03";
+  var deadline = "2026-09-05";
   try {
     if (/[?&]me(=|&|$)/.test(location.search)) localStorage.setItem('lm_owner', '1');
     if (/[?&]me=off/.test(location.search)) localStorage.removeItem('lm_owner');
@@ -20,6 +20,12 @@
 <title>엄마가 먼저 찾는 럭키마미 그림 도안</title>
 <meta name="description" content="공룡 · 바다동물 · 중장비 · 긴급차량 · 탈것 도안을 무료로 나눕니다. 바로 출력해서 아이와 함께 그려보세요.">
 <link rel="canonical" href="https://luckyyymommy.com/drawing/">
+<!-- 홈 화면에 추가했을 때 배경화면에 놓이는 아이콘. 없으면 아이폰이 페이지를 찍어 잘라 넣습니다.
+     그림은 아이콘만들기.py 가 도안이미지/08-고래.png 로 만듭니다. -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<!-- 홈 화면 아이콘 밑에 붙는 이름. 안 적으면 위 <title> 이 길게 잘려 들어갑니다. -->
+<meta name="apple-mobile-web-app-title" content="럭키마미 도안">
 <!-- 링크 미리보기(카톡·인스타 DM·페북·문자). 주소는 반드시 전체 주소여야 합니다. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="럭키마미">
