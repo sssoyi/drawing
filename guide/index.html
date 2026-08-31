@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* 나눔 마감일이 지나면 안내 페이지로 보냅니다. (도안 페이지와 같은 날짜)
+   소희님은 주소 뒤에 ?me 를 한 번만 붙이면 이 브라우저에서는 계속 그대로 보입니다. */
+(function () {
+  var deadline = "2026-12-31";
+  try {
+    if (/[?&]me(=|&|$)/.test(location.search)) localStorage.setItem('lm_owner', '1');
+    if (/[?&]me=off/.test(location.search)) localStorage.removeItem('lm_owner');
+    if (localStorage.getItem('lm_owner') === '1') return;
+  } catch (e) {}
+  var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  if (today >= deadline) location.replace('../마감안내.html');
+})();
+</script>
+<title>따라 그리는 그림 과정 · 럭키마미</title>
+<meta name="description" content="동그라미로 시작하는 그림과 중장비 그리기 과정을 무료로 나눕니다. 가로형·세로형 모두 있어요.">
+<link rel="canonical" href="https://luckyyymommy.com/drawing/guide/">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="럭키마미 그리기">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="럭키마미">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://luckyyymommy.com/drawing/guide/">
+<meta property="og:title" content="따라 그리는 그림 과정 · 럭키마미">
+<meta property="og:description" content="동그라미로 시작하는 그림과 중장비 그리기 과정을 무료로 나눕니다. 가로형·세로형 모두 있어요.">
+<meta property="og:image" content="https://luckyyymommy.com/drawing/guide/og.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="따라 그리는 그림 과정 · 럭키마미">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --ink:#1c1a17; --muted:#8b8478; --line:#e6e1d8;
+    --paper:#fffdf9; --bg:#f6f3ee; --accent:#c2624a;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Apple SD Gothic Neo','Pretendard',-apple-system,system-ui,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 20px 80px; }
+  .topbar {
+    position:fixed; top:0; left:0; right:0; height:3px;
+    background:var(--accent); z-index:40;
+  }
+
+  /* 도안 나눔 페이지로 돌아가는 길. 이 페이지는 그 페이지의 곁방이라 항상 보여야 한다. */
+  .back {
+    display:inline-flex; align-items:center; gap:5px; margin-top:26px;
+    text-decoration:none; color:var(--muted); font-size:13.5px;
+    transition:color .15s;
+  }
+  .back:hover { color:var(--accent); }
+  .back .ico { flex:none; }
+
+  header { padding:26px 0 40px; text-align:center; }
+  .page-title {
+    display:flex; flex-direction:column; align-items:center; gap:19px;
+    margin:0 0 14px; font-weight:700;
+  }
+  .page-title .eyebrow {
+    position:relative; display:inline-block;
+    font-size:22px; font-weight:600; color:var(--accent);
+    letter-spacing:.01em; white-space:nowrap; line-height:1;
+    padding:.59em .95em .41em;
+    border:1.8px solid var(--accent); border-radius:1.2em;
+    transform-origin:50% 100%;
+    animation:bubble-bounce 3.6s ease-in-out infinite;
+  }
+  @keyframes bubble-bounce {
+    0%, 58%, 100% { transform:translateY(0) scale(1, 1); }
+    64%           { transform:translateY(0) scale(1.03, .96); }
+    72%           { transform:translateY(-9px) scale(.99, 1.03); }
+    80%           { transform:translateY(0) scale(1.02, .97); }
+    88%           { transform:translateY(-4px) scale(1, 1.01); }
+    94%           { transform:translateY(0) scale(1.01, .99); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-title .eyebrow { animation:none; }
+  }
+  .page-title .eyebrow::after {
+    content:""; position:absolute; left:50%; bottom:-8px;
+    width:13px; height:13px; background:var(--bg);
+    border-right:1.8px solid var(--accent);
+    border-bottom:1.8px solid var(--accent);
+    border-bottom-right-radius:4px;
+    transform:translateX(-50%) rotate(45deg);
+  }
+  .page-title .main {
+    font-size:34px; letter-spacing:-.03em; line-height:1.25; word-break:keep-all;
+  }
+  header p {
+    margin:0 auto; color:var(--muted); font-size:15px; max-width:520px;
+    word-break:keep-all; overflow-wrap:break-word;
+  }
+  .tools { margin-top:26px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+
+  .btn {
+    appearance:none; border:0; cursor:pointer; font:inherit; font-size:14px;
+    padding:11px 20px; border-radius:999px; background:var(--ink); color:#fff;
+    transition:opacity .15s;
+  }
+  .btn:hover { opacity:.85; }
+  .btn[disabled] { opacity:.45; cursor:default; }
+  .btn-line { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .btn-ghost {
+    font-size:12.5px; text-decoration:none; color:var(--muted);
+    border:1px solid var(--line); border-radius:999px; padding:5px 13px;
+    background:var(--paper); transition:.15s; white-space:nowrap;
+  }
+  .btn-ghost:hover { color:var(--ink); border-color:var(--ink); }
+
+  /* 섹션 제목. 앞에 픽토그램을 하나 두고 글씨를 굵게 해서
+     아래 줄글과 확실히 갈라 놓는다. (흐린 회색이면 본문에 묻힌다) */
+  h2 {
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    font-size:16px; font-weight:700; letter-spacing:-.02em; margin:0 0 20px;
+    padding-bottom:12px; border-bottom:1px solid var(--line); color:var(--ink);
+  }
+  /* 앞머리를 딱 잡아 주는 동그란 표식 — 주황 원 안에 흰 픽토그램.
+     원 크기는 padding 으로 만든다. 페이지 전체가 box-sizing:border-box 라
+     그대로 두면 padding 이 그림을 파고들어 글자만 작아지므로 여기서만 되돌린다. */
+  h2 .sec-ico {
+    flex:none; box-sizing:content-box;
+    width:20px; height:20px; padding:3px;
+    background:var(--accent); color:#fff; border-radius:50%;
+    stroke-width:1.8;              /* 흰 선은 얇으면 주황 위에서 사라져 보인다 */
+  }
+  section { margin-top:56px; }
+
+  /* 안내 — 상자로 가두지 않고 얇은 선으로만 나눈다 */
+  .notes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; }
+  .note { padding:2px 22px 0; border-left:1px solid var(--line); }
+  .note:first-child { padding-left:0; border-left:0; }
+  .note h3 { margin:0 0 6px; font-size:14px; font-weight:600; letter-spacing:-.01em; }
+  .note p { margin:0; font-size:13.5px; color:var(--muted); word-break:keep-all; }
+  .notes-tail {
+    margin:20px 0 0; padding-top:16px; border-top:1px solid var(--line);
+    color:var(--muted); font-size:13.5px; word-break:keep-all;
+  }
+
+  .group { margin:44px 0 20px; }
+  .group:first-of-type { margin-top:0; }
+  .group h3 {
+    margin:0; font-size:26px; font-weight:600; letter-spacing:-.02em;
+    word-break:keep-all;
+  }
+  .group p { margin:6px 0 0; color:var(--muted); font-size:14px; word-break:keep-all; }
+
+  .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px 22px; }
+  .item { margin:0; min-width:0; }
+  /* A4 가로 한 장 */
+  .sheet {
+    display:block; width:100%; padding:0; margin:0; cursor:zoom-in;
+    aspect-ratio:1.4142/1; background:#fff; border:1px solid var(--line);
+    border-radius:4px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.05);
+    appearance:none;
+  }
+  .sheet img { width:100%; height:100%; object-fit:contain; display:block; }
+  figcaption {
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; margin-top:11px; padding:0 2px;
+  }
+  .cap-name { font-size:14px; min-width:0; overflow:hidden; text-overflow:ellipsis;
+              white-space:nowrap; }
+  .cap-acts { display:flex; gap:6px; flex:none; }
+
+  /* 맨 아래 — 상자 없이 선 하나로 */
+  #cta { margin-top:74px; padding-top:44px; border-top:1px solid var(--line); }
+  .cta-title {
+    display:block;                      /* 위 h2 의 flex 를 물려받지 않게 */
+    font-size:25px; font-weight:700; line-height:1.35; letter-spacing:-.03em;
+    margin:0; padding:0; border:0; color:var(--ink); text-align:left;
+    text-wrap:balance; word-break:keep-all;
+  }
+  .cta-note { margin:14px 0 26px; color:var(--muted); font-size:14px;
+              word-break:keep-all; }
+  .cta-btns { display:flex; gap:11px; align-items:center; flex-wrap:wrap; }
+  .cta-btns .btn {
+    text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    background:var(--accent); color:#fff;
+  }
+  .cta-btns .btn.btn-line { background:transparent; color:var(--ink);
+                            border:1px solid var(--line); }
+  .cta-btns .ico { flex:none; }
+
+  footer {
+    margin-top:56px; padding-top:26px; border-top:1px solid var(--line);
+    text-align:center; color:var(--muted);
+    display:flex; flex-direction:column; gap:7px;
+  }
+  footer p { margin:0; word-break:keep-all; }
+  footer .ig { font-size:13.5px; color:var(--ink); }
+  footer .copy { font-size:12.5px; }
+  footer .terms { font-size:12px; line-height:1.7; opacity:.8; }
+
+  #toast {
+    position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px);
+    background:var(--ink); color:#fff; font-size:13.5px; padding:11px 20px;
+    border-radius:999px; opacity:0; pointer-events:none; transition:.25s; z-index:60;
+  }
+  #toast.on { opacity:1; transform:translate(-50%,0); }
+
+  /* ---- 크게 보기 ---- */
+  #viewer {
+    position:fixed; inset:0; z-index:50; background:rgba(20,18,16,.94);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; padding:64px 16px 24px;
+  }
+  #viewer[hidden] { display:none; }
+  #viewer img {
+    /* flex 칸 안에서 줄어들 수 있어야 아래 받기 버튼이 화면 밖으로 안 밀린다 */
+    flex:0 1 auto; min-height:0;
+    max-width:100%; max-height:100%; width:auto; object-fit:contain;
+    background:#fff; border-radius:6px; display:block;
+  }
+  #viewer-close {
+    position:absolute; top:calc(env(safe-area-inset-top, 0px) + 12px); right:14px;
+    width:40px; height:40px; border:0; border-radius:50%; cursor:pointer;
+    background:rgba(255,255,255,.16); color:#fff; font-size:19px; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #viewer-title {
+    position:absolute; top:calc(env(safe-area-inset-top, 0px) + 22px); left:18px;
+    color:rgba(255,255,255,.82); font-size:14px; margin:0;
+  }
+  .viewer-acts { display:flex; gap:9px; flex:0 0 auto; flex-wrap:wrap;
+                 justify-content:center; }
+  .viewer-acts a {
+    text-decoration:none; font-size:13.5px; color:#fff; padding:9px 18px;
+    border-radius:999px; border:1px solid rgba(255,255,255,.32);
+  }
+  .viewer-acts a.on { background:#fff; color:var(--ink); border-color:#fff; }
+
+  @media (max-width:860px) {
+    .wrap { padding:0 14px 60px; }
+    .back { margin-top:18px; font-size:12.5px; }
+    header { padding:18px 0 24px; }
+    .page-title { gap:15px; margin-bottom:12px; }
+    .page-title .eyebrow { font-size:15.5px; border-width:1.6px; }
+    .page-title .eyebrow::after { width:11px; height:11px; bottom:-7px;
+      border-right-width:1.6px; border-bottom-width:1.6px; }
+    .page-title .main { font-size:24px; }
+    header p { font-size:13.5px; }
+    .btn { padding:10px 17px; font-size:13.5px; }
+    section { margin-top:40px; }
+
+    .notes { grid-template-columns:1fr; }
+    .note { padding:14px 0 0; border-left:0; border-top:1px solid var(--line); }
+    .note:first-child { padding-top:0; border-top:0; }
+    .note h3 { font-size:13.5px; }
+    .note p { font-size:13px; }
+    .notes-tail { font-size:12.5px; margin-top:16px; padding-top:14px; }
+
+    .group { margin:26px 0 14px; }
+    .group h3 { font-size:18px; }
+    .group p { font-size:12.5px; }
+
+    /* 가로로 긴 그림이라 두 칸까지만. 세 칸이면 단계 숫자가 안 보인다. */
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 10px; }
+    .sheet { border-radius:3px; }
+    figcaption {
+      flex-direction:column; align-items:stretch; gap:6px; margin-top:8px; padding:0;
+    }
+    .cap-name { font-size:12px; text-align:center; }
+    .cap-acts { gap:5px; }
+    .cap-acts .btn-ghost { flex:1; text-align:center; font-size:11px; padding:4px 6px; }
+
+    #cta { margin-top:48px; padding-top:32px; }
+    .cta-title { font-size:20px; }
+    .cta-note { font-size:13px; margin-bottom:22px; }
+    .cta-btns { align-items:stretch; }
+    .cta-btns .btn { width:100%; justify-content:center; }
+  }
+</style>
+
+<div class="topbar"></div>
+
+<div class="wrap">
+  <a class="back" href="../" id="go-home"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>도안 나눔 페이지</a>
+
+  <header>
+    <h1 class="page-title">
+      <span class="eyebrow">동그라미 하나로 시작해요</span>
+      <span class="main">따라 그리는 그림 과정</span>
+    </h1>
+    <p>선 하나부터 순서대로 나눠 두었어요. 아이 옆에 두고 한 칸씩 따라 그리면 됩니다.</p>
+    <div class="tools">
+      <button class="btn" id="dl-garo">가로형 전체 받기 (13장)</button>
+      <button class="btn btn-line" id="dl-sero">세로형 전체 받기 (13장)</button>
+    </div>
+  </header>
+
+  <section id="notes">
+    <h2><svg class="sec-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.4v11.4"/><path d="M12 7.4C10.3 6.1 8.2 5.5 5.6 5.6a.9.9 0 0 0-.9.9v9.9c0 .5.4.9.9.9 2.6-.1 4.7.5 6.4 1.8"/><path d="M12 7.4c1.7-1.3 3.8-1.9 6.4-1.8.5 0 .9.4.9.9v9.9c0 .5-.4.9-.9.9-2.6-.1-4.7.5-6.4 1.8"/></svg>먼저 읽어주세요</h2>
+    <div class="notes">
+      <div class="note"><h3>가로형 버전</h3><p>전통적인 가로 방향으로 제작된 자료입니다. 컴퓨터나 태블릿에서 보기 편리합니다.</p></div>
+      <div class="note"><h3>세로형 버전</h3><p>휴대폰 화면 회전을 잠금해 두신 분들을 위한 세로형 버전. 핸드폰만 옆으로 돌려 편하게 보세요.</p></div>
+      <div class="note"><h3>저장하는 법</h3><p>그림을 누르면 크게 열립니다. 휴대폰은 ‘전체 받기’를 두 번 누르면 사진첩에 한꺼번에 담겨요.</p></div>
+      <div class="note"><h3>이용 안내</h3><p>가정에서 아이와 자유롭게 사용하시고 인쇄해서 활용하셔도 됩니다. 무단 복제·배포·상업적 이용은 삼가주세요.</p></div>
+    </div>
+    <p class="notes-tail">또한 인쇄 시 용지 방향을 바꾸지 않고 그대로 출력하실 수 있도록 세로형 자료도 함께 준비했으니, 상황에 맞게 자유롭게 활용해주세요.</p>
+  </section>
+
+  <section id="sheets">
+    <h2><svg class="sec-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.6v9.6"/><path d="M8.4 10.8 12 14.4l3.6-3.6"/><path d="M5 15.4v2.4c0 .9.7 1.6 1.6 1.6h10.8c.9 0 1.6-.7 1.6-1.6v-2.4"/></svg>과정 그림 내려받기</h2>
+    <div class="group">
+      <h3>동그라미로 시작하는 그림</h3>
+      <p>동그라미 하나에서 시작해 귀여운 동물과 곤충을 그려요.</p>
+    </div>
+    <div class="grid">
+      <figure class="item" data-key="circle-01" data-title="모아보기">
+        <button class="sheet" type="button" aria-label="모아보기 크게 보기">
+          <img src="thumb/circle-01.jpg" alt="모아보기 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">모아보기</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/circle-01.jpg" download="럭키마미 모아보기 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/circle-01.jpg" download="럭키마미 모아보기 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+      <figure class="item" data-key="circle-02" data-title="무당벌레">
+        <button class="sheet" type="button" aria-label="무당벌레 크게 보기">
+          <img src="thumb/circle-02.jpg" alt="무당벌레 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">무당벌레</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/circle-02.jpg" download="럭키마미 무당벌레 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/circle-02.jpg" download="럭키마미 무당벌레 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+      <figure class="item" data-key="circle-03" data-title="쥐">
+        <button class="sheet" type="button" aria-label="쥐 크게 보기">
+          <img src="thumb/circle-03.jpg" alt="쥐 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">쥐</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/circle-03.jpg" download="럭키마미 쥐 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/circle-03.jpg" download="럭키마미 쥐 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+      <figure class="item" data-key="circle-04" data-title="토끼">
+        <button class="sheet" type="button" aria-label="토끼 크게 보기">
+          <img src="thumb/circle-04.jpg" alt="토끼 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">토끼</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/circle-04.jpg" download="럭키마미 토끼 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/circle-04.jpg" download="럭키마미 토끼 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+      <figure class="item" data-key="circle-05" data-title="물고기">
+        <button class="sheet" type="button" aria-label="물고기 크게 보기">
+          <img src="thumb/circle-05.jpg" alt="물고기 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">물고기</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/circle-05.jpg" download="럭키마미 물고기 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/circle-05.jpg" download="럭키마미 물고기 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+      <figure class="item" data-key="circle-06" data-title="새">
+        <button class="sheet" type="button" aria-label="새 크게 보기">
+          <img src="thumb/circle-06.jpg" alt="새 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">새</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/circle-06.jpg" download="럭키마미 새 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/circle-06.jpg" download="럭키마미 새 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+      <figure class="item" data-key="circle-07" data-title="강아지">
+        <button class="sheet" type="button" aria-label="강아지 크게 보기">
+          <img src="thumb/circle-07.jpg" alt="강아지 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">강아지</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/circle-07.jpg" download="럭키마미 강아지 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/circle-07.jpg" download="럭키마미 강아지 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+      <figure class="item" data-key="circle-08" data-title="젖소">
+        <button class="sheet" type="button" aria-label="젖소 크게 보기">
+          <img src="thumb/circle-08.jpg" alt="젖소 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">젖소</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/circle-08.jpg" download="럭키마미 젖소 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/circle-08.jpg" download="럭키마미 젖소 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="group">
+      <h3>중장비 그리기</h3>
+      <p>복잡해 보이는 중장비도 간단한 모양에서 시작하면 쉬워요.</p>
+    </div>
+    <div class="grid">
+      <figure class="item" data-key="machine-01" data-title="모아보기">
+        <button class="sheet" type="button" aria-label="모아보기 크게 보기">
+          <img src="thumb/machine-01.jpg" alt="모아보기 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">모아보기</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/machine-01.jpg" download="럭키마미 모아보기 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/machine-01.jpg" download="럭키마미 모아보기 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+      <figure class="item" data-key="machine-02" data-title="덤프트럭">
+        <button class="sheet" type="button" aria-label="덤프트럭 크게 보기">
+          <img src="thumb/machine-02.jpg" alt="덤프트럭 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">덤프트럭</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/machine-02.jpg" download="럭키마미 덤프트럭 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/machine-02.jpg" download="럭키마미 덤프트럭 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+      <figure class="item" data-key="machine-03" data-title="레미콘">
+        <button class="sheet" type="button" aria-label="레미콘 크게 보기">
+          <img src="thumb/machine-03.jpg" alt="레미콘 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">레미콘</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/machine-03.jpg" download="럭키마미 레미콘 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/machine-03.jpg" download="럭키마미 레미콘 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+      <figure class="item" data-key="machine-04" data-title="불도저">
+        <button class="sheet" type="button" aria-label="불도저 크게 보기">
+          <img src="thumb/machine-04.jpg" alt="불도저 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">불도저</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/machine-04.jpg" download="럭키마미 불도저 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/machine-04.jpg" download="럭키마미 불도저 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+      <figure class="item" data-key="machine-05" data-title="포크레인">
+        <button class="sheet" type="button" aria-label="포크레인 크게 보기">
+          <img src="thumb/machine-05.jpg" alt="포크레인 그리기 과정" loading="lazy" decoding="async">
+        </button>
+        <figcaption>
+          <span class="cap-name">포크레인</span>
+          <span class="cap-acts">
+            <a class="btn-ghost dl" href="garo/machine-05.jpg" download="럭키마미 포크레인 그리기 (가로형).jpg">가로형</a>
+            <a class="btn-ghost dl" href="sero/machine-05.jpg" download="럭키마미 포크레인 그리기 (세로형).jpg">세로형</a>
+          </span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="cta">
+    <h2 class="cta-title">도안도 함께 나누고 있어요</h2>
+    <p class="cta-note">
+      공룡 · 바다동물 · 중장비 · 긴급차량 · 탈것 도안과<br>
+      따라 그리는 영상도 같은 자리에 두었습니다.
+    </p>
+    <div class="cta-btns">
+      <a class="btn" href="https://www.instagram.com/luckyyy.mommy/" target="_blank" rel="noopener"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.1" cy="6.9" r="1.05" fill="currentColor" stroke="none"/></svg><span>인스타그램 놀러가기</span></a>
+      <a class="btn btn-line" href="../" id="go-home-2">도안 나눔 페이지 보러가기</a>
+    </div>
+  </section>
+
+  <footer>
+    <p class="ig">@luckyyy.mommy</p>
+    <p class="copy">ⓒ 2026 luckyyy.mommy. All rights reserved.</p>
+    <p class="terms">가정에서 아이와 함께 마음껏 출력해 사용해 주세요.<br>무단 복제·배포·판매 등 상업적 이용은 삼가주세요.</p>
+  </footer>
+</div>
+
+<div id="viewer" hidden>
+  <p id="viewer-title"></p>
+  <button id="viewer-close" aria-label="닫기">✕</button>
+  <img alt="">
+  <div class="viewer-acts">
+    <a class="on" href="#" data-kind="garo" download>가로형 받기</a>
+    <a href="#" data-kind="sero" download>세로형 받기</a>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  var toastEl = document.getElementById('toast'), timer;
+  function toast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(timer); timer = setTimeout(function () {
+      toastEl.classList.remove('on');
+    }, 2400);
+  }
+
+  var phone = window.matchMedia('(max-width: 860px)');
+
+  // ---- 한 장 받기 ----------------------------------------------------
+  // 휴대폰은 링크를 눌러도 '파일' 앱으로 들어가 버린다. 기기 공유창을 띄워주면
+  // '이미지 저장' 으로 사진첩에 바로 담을 수 있다.
+  function saveFile(a) {
+    var href = a.getAttribute('href'), name = a.getAttribute('download');
+    if (!navigator.canShare) return false;
+    var old = a.textContent;
+    a.textContent = '준비 중…';
+    fetch(href)
+      .then(function (r) { return r.blob(); })
+      .then(function (b) {
+        var file = new File([b], name, { type: 'image/jpeg' });
+        if (!navigator.canShare({ files: [file] })) throw { name: 'NoFileShare' };
+        return navigator.share({ files: [file] });
+      })
+      .catch(function (err) {
+        var n = err && err.name;
+        if (n === 'AbortError') return;
+        if (n === 'NoFileShare') {
+          var l = document.createElement('a');
+          l.href = href; l.download = name;
+          document.body.appendChild(l); l.click(); l.remove();
+          return;
+        }
+        toast('저장이 안 됐어요. 그림을 길게 눌러 저장해 주세요');
+      })
+      .then(function () { a.textContent = old; });
+    return true;
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[download]');
+    if (!a) return;
+    if (!navigator.canShare) return;          // 컴퓨터는 그냥 내려받기
+    if (saveFile(a)) e.preventDefault();
+  });
+
+  // ---- 크게 보기 ------------------------------------------------------
+  var viewer = document.getElementById('viewer');
+  var vimg = viewer.querySelector('img');
+  var vtitle = document.getElementById('viewer-title');
+  var vacts = viewer.querySelectorAll('.viewer-acts a');
+
+  function openViewer(item) {
+    var key = item.dataset.key, title = item.dataset.title;
+    vimg.src = 'garo/' + key + '.jpg';
+    vimg.alt = title + ' 그리기 과정';
+    vtitle.textContent = title;
+    vacts.forEach(function (a) {
+      var kind = a.dataset.kind;
+      a.href = kind + '/' + key + '.jpg';
+      a.setAttribute('download',
+        '럭키마미 ' + title + ' 그리기 (' + (kind === 'garo' ? '가로형' : '세로형') + ').jpg');
+      a.classList.toggle('on', kind === 'garo');
+    });
+    viewer.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeViewer() {
+    if (viewer.hidden) return;
+    viewer.hidden = true;
+    vimg.removeAttribute('src');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.item .sheet').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openViewer(btn.closest('.item'));
+    });
+  });
+  // 크게 보기 안에서 가로/세로를 눌러 미리 볼 수도 있게 (길게 눌러 저장하는 분들용)
+  vacts.forEach(function (a) {
+    a.addEventListener('pointerenter', function () {
+      if (phone.matches) return;
+      vimg.src = a.getAttribute('href');
+      vacts.forEach(function (o) { o.classList.toggle('on', o === a); });
+    });
+  });
+  document.getElementById('viewer-close').addEventListener('click', closeViewer);
+  viewer.addEventListener('click', function (e) {
+    if (e.target === viewer || e.target === vimg) closeViewer();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeViewer();
+  });
+
+  // ---- 전체 받기: 브라우저 안에서 zip(무압축)으로 묶어 한 파일로 저장 ----
+  var TABLE = (function () {
+    var t = [], c, k;
+    for (var n = 0; n < 256; n++) {
+      c = n;
+      for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(u8) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) c = TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function num(n, len) {
+    var a = new Uint8Array(len);
+    for (var i = 0; i < len; i++) a[i] = (n >>> (i * 8)) & 0xFF;
+    return a;
+  }
+  function makeZip(entries) {
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    entries.forEach(function (e) {
+      var name = enc.encode(e.name), crc = crc32(e.data), size = e.data.length;
+      [num(0x04034b50, 4), num(20, 2), num(0x0800, 2), num(0, 2),
+       num(0, 2), num(0, 2), num(crc, 4), num(size, 4), num(size, 4),
+       num(name.length, 2), num(0, 2), name].forEach(function (p) { parts.push(p); });
+      parts.push(e.data);
+      central.push([
+        num(0x02014b50, 4), num(20, 2), num(20, 2), num(0x0800, 2), num(0, 2),
+        num(0, 2), num(0, 2), num(crc, 4), num(size, 4), num(size, 4),
+        num(name.length, 2), num(0, 2), num(0, 2), num(0, 2), num(0, 2),
+        num(0, 4), num(offset, 4), name
+      ]);
+      offset += 30 + name.length + size;
+    });
+    var cstart = offset, csize = 0;
+    central.forEach(function (rec) {
+      rec.forEach(function (p) { parts.push(p); csize += p.length; });
+    });
+    [num(0x06054b50, 4), num(0, 2), num(0, 2),
+     num(entries.length, 2), num(entries.length, 2),
+     num(csize, 4), num(cstart, 4), num(0, 2)].forEach(function (p) { parts.push(p); });
+    return new Blob(parts, { type: 'application/zip' });
+  }
+
+  function allOf(kind) {
+    return [].map.call(document.querySelectorAll('.item'), function (item) {
+      return {
+        url: kind + '/' + item.dataset.key + '.jpg',
+        name: '럭키마미 ' + item.dataset.title + ' 그리기 ('
+              + (kind === 'garo' ? '가로형' : '세로형') + ').jpg'
+      };
+    });
+  }
+
+  // ---- 전체 받기 -------------------------------------------------------
+  // 휴대폰: 기기 공유창을 띄워 사진첩에 통째로 담는다. zip 파일로 받으면
+  //         '파일' 앱에 들어가 버려서 압축을 풀 줄 모르면 못 쓴다.
+  //         (iOS 는 누른 직후에만 공유창을 허용해서, 첫 번째 탭에서 그림을
+  //          다 불러오고 두 번째 탭에서 공유창을 띄운다)
+  // 컴퓨터: 예전대로 zip 한 파일로 묶어서 내려받는다.
+  function bulk(btn, kind, label) {
+    var base = btn.textContent, busy = false, ready = null;
+
+    function reset() {
+      btn.disabled = false; btn.textContent = base; ready = null; busy = false;
+    }
+
+    function loadAll(list) {   // 하나씩 차례로. 한꺼번에 받으면 메모리가 버겁다
+      var files = [];
+      return list.reduce(function (chain, f, i) {
+        return chain.then(function () {
+          btn.textContent = '불러오는 중… (' + (i + 1) + '/' + list.length + ')';
+          return fetch(f.url).then(function (r) { return r.blob(); })
+            .then(function (b) {
+              files.push(new File([b], f.name, { type: 'image/jpeg' }));
+            });
+        });
+      }, Promise.resolve()).then(function () { return files; });
+    }
+
+    function zipAll(list) {
+      var done = 0;
+      btn.disabled = true;
+      btn.textContent = '모으는 중… 0/' + list.length;
+      return Promise.all(list.map(function (f) {
+        return fetch(f.url).then(function (r) { return r.arrayBuffer(); })
+          .then(function (buf) {
+            btn.textContent = '모으는 중… ' + (++done) + '/' + list.length;
+            return { name: f.name, data: new Uint8Array(buf) };
+          });
+      })).then(function (entries) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(makeZip(entries));
+        a.download = '럭키마미 그리기과정 (' + label + ').zip';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      });
+    }
+
+    btn.addEventListener('click', function () {
+      var list = allOf(kind);
+      if (!list.length) { toast('받을 그림이 없어요'); return; }
+
+      if (ready) {                       // 두 번째 탭 — 바로 공유창
+        navigator.share({ files: ready })
+          .then(function () { toast('사진첩에 담았어요'); })
+          .catch(function (err) {
+            if (!err || err.name !== 'AbortError') {
+              toast('저장이 안 됐어요. 한 장씩 눌러 받아주세요');
+            }
+          });
+        return;
+      }
+      if (busy) return;
+      busy = true;
+
+      var onPhone = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+      if (!onPhone || !navigator.canShare) {
+        zipAll(list).catch(function () {
+          toast('한 번에 받기가 안 됐어요. 한 장씩 눌러 받아주세요');
+        }).then(reset);
+        return;
+      }
+
+      btn.disabled = true;
+      loadAll(list).then(function (files) {
+        if (!navigator.canShare({ files: files })) {   // 파일 공유를 못 하는 기기
+          return zipAll(list).then(reset);
+        }
+        ready = files;
+        btn.disabled = false;
+        btn.textContent = '사진첩에 담기 (' + files.length + '장)';
+        busy = false;
+        toast('준비됐어요. 한 번 더 눌러주세요');
+      }).catch(function () {
+        reset();
+        toast('그림을 불러오지 못했어요. 한 장씩 받아주세요');
+      });
+    });
+  }
+  // 휴대폰에서는 zip 이 아니라 사진첩으로 바로 담기니, 이름도 그렇게 알려 준다
+  if (window.matchMedia('(hover: none) and (pointer: coarse)').matches
+      && navigator.canShare) {
+    var n = document.querySelectorAll('.item').length;
+    document.getElementById('dl-garo').textContent = '가로형 사진첩에 담기 (' + n + '장)';
+    document.getElementById('dl-sero').textContent = '세로형 사진첩에 담기 (' + n + '장)';
+  }
+  bulk(document.getElementById('dl-garo'), 'garo', '가로형');
+  bulk(document.getElementById('dl-sero'), 'sero', '세로형');
+})();
+</script>
+
+<!-- ────────────────────────────────────────────────────────────────
+     행동 로그. 도안 페이지와 같은 곳에 쌓이되, 이름 앞에 guide_ 를 붙여
+     서로 섞이지 않게 합니다. 여기서 무슨 일이 나도 받기 버튼은 그대로 됩니다.
+─────────────────────────────────────────────────────────────────── -->
+<script>
+(function () {
+  var URL_ = "https://kkznsnhuqwqxudektqhk.supabase.co", KEY = "sb_publishable_A60CIRs87ALGy6ET0jMimA_6wuoxaxv";
+  if (!URL_ || !KEY) return;
+  try { if (localStorage.getItem('lm_owner') === '1') return; } catch (e) {}
+
+  var API = URL_.replace(/\/+$/, '') + '/rest/v1/events';
+  var sid, visit = 1;
+  try {
+    sid = localStorage.getItem('lm_sid');
+    if (!sid) {
+      sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem('lm_sid', sid);
+    }
+    visit = parseInt(localStorage.getItem('lm_visit') || '1', 10) || 1;
+  } catch (e) {
+    sid = 'no-storage-' + Math.random().toString(36).slice(2);
+  }
+  var device = window.matchMedia('(hover: none) and (pointer: coarse)').matches
+             ? (Math.min(innerWidth, innerHeight) >= 700 ? 'tablet' : 'phone')
+             : 'desktop';
+
+  function send(row) {
+    try {
+      row.session = sid; row.visit = visit;
+      row.device = device; row.w = innerWidth; row.h = innerHeight;
+      fetch(API, {
+        method: 'POST', keepalive: true,
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': KEY, 'Authorization': 'Bearer ' + KEY,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(row)
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function referrer() {
+    try {
+      var m = location.search.match(/[?&]from=([A-Za-z0-9_-]{1,20})/);
+      if (m) return m[1];
+    } catch (e) {}
+    var r = document.referrer || '';
+    if (!r) return 'direct';
+    if (/luckyyymommy\.com/i.test(r)) return 'drawing';   /* 도안 페이지에서 넘어옴 */
+    if (/instagram/i.test(r)) return 'instagram';
+    if (/kakao|daum/i.test(r)) return 'kakao';
+    if (/naver/i.test(r)) return 'naver';
+    if (/google|bing/i.test(r)) return 'search';
+    try { return r.split('/')[2] || 'other'; } catch (e) { return 'other'; }
+  }
+
+  send({ name: 'guide_open', ref: referrer() });
+
+  var got = 0;
+  document.addEventListener('click', function (e) {
+    try {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var a = t.closest('a[download]');
+      if (a) {
+        var item = t.closest('.item');
+        var name = item ? item.dataset.title
+                        : (document.getElementById('viewer-title') || {}).textContent;
+        got++;
+        send({ name: 'guide_sheet', sheet: (name || '').trim() || null });
+        return;
+      }
+      if (t.closest('#dl-garo') || t.closest('#dl-sero')) {
+        got++; send({ name: 'guide_all' }); return;
+      }
+      if (t.closest('a[href*="instagram.com"]')) { send({ name: 'guide_insta' }); return; }
+      if (t.closest('#go-home') || t.closest('#go-home-2')) {
+        send({ name: 'guide_home' }); return;
+      }
+    } catch (err) {}
+  }, true);
+
+  var t0 = Date.now(), deepest = 0, left = false;
+  addEventListener('scroll', function () {
+    try {
+      var h = document.documentElement.scrollHeight - innerHeight;
+      if (h > 0) deepest = Math.max(deepest, Math.round(scrollY / h * 100));
+    } catch (e) {}
+  }, { passive: true });
+  function leave() {
+    if (left) return; left = true;
+    send({ name: 'guide_leave', seconds: Math.round((Date.now() - t0) / 1000),
+           scroll: deepest, sheets: got });
+  }
+  addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') leave();
+  });
+  addEventListener('pagehide', leave);
+})();
+</script>
+</html>

@@ -39,10 +39,10 @@ def key():
     return k
 
 
-def ask(view):
-    """뷰 하나를 읽어온다."""
+def ask(view, query="select=*"):
+    """뷰(또는 표) 하나를 읽어온다."""
     req = urllib.request.Request(
-        URL + "/rest/v1/" + view + "?select=*",
+        URL + "/rest/v1/" + view + "?" + query,
         headers={"apikey": K, "Authorization": "Bearer " + K},
     )
     try:
@@ -121,6 +121,25 @@ table(ask("v_sheets")[:12],
       [("도안", "sheet", 20, False), ("받은횟수", "받은횟수", 9, True),
        ("몇 명", "받은사람", 7, True)])
 
+# ── 곁방 페이지: 그리기 과정 ──────────────────────────────────
+# 'v_sheets' 는 도안(name='sheet')만 셉니다. 과정 그림은 이름이 'guide_sheet' 라
+# 뷰가 따로 없어서, 여기서 표를 직접 읽어 세어 봅니다.
+head("인기 과정 그림 (그리기 과정 페이지)")
+tally = {}
+for r in ask("events", "select=session,sheet&name=eq.guide_sheet&limit=20000") or []:
+    name = (r.get("sheet") or "").strip()
+    if not name:
+        continue
+    row = tally.setdefault(name, {"sheet": name, "받은횟수": 0, "_사람": set()})
+    row["받은횟수"] += 1
+    row["_사람"].add(r.get("session"))
+guide_rows = sorted(tally.values(), key=lambda x: -x["받은횟수"])[:12]
+for row in guide_rows:
+    row["받은사람"] = len(row["_사람"])
+table(guide_rows,
+      [("과정 그림", "sheet", 20, False), ("받은횟수", "받은횟수", 9, True),
+       ("몇 명", "받은사람", 7, True)])
+
 head("어디서 들어왔나")
 table(ask("v_ref"),
       [("경로", "유입경로", 20, False), ("방문자", "방문자", 8, True)])
@@ -133,11 +152,15 @@ table(ask("v_engage"),
 head("무슨 버튼을 눌렀나")
 LABEL = {"sheet": "도안 한 장 받기", "sheet_all": "도안 전체 받기",
          "video": "영상 한 개 받기", "video_all": "영상 전체 받기",
-         "share": "공유하기", "insta": "인스타 눌러봄"}
-acts = ask("v_actions")
+         "share": "공유하기", "insta": "인스타 눌러봄",
+         # 곁방 페이지 (그리기 과정). 이름 앞에 guide_ 가 붙어 옵니다.
+         "guide_go": "→ 그리기 과정 눌러봄", "guide_open": "그리기 과정 열어봄",
+         "guide_sheet": "과정 그림 한 장 받기", "guide_all": "과정 그림 전체 받기",
+         "guide_insta": "그리기 과정에서 인스타", "guide_home": "그리기 과정 → 도안"}
+acts = [a for a in ask("v_actions") if a["행동"] != "guide_leave"]
 for a in acts:
     a["행동"] = LABEL.get(a["행동"], a["행동"])
-table(acts, [("행동", "행동", 20, False), ("횟수", "횟수", 7, True),
+table(acts, [("행동", "행동", 22, False), ("횟수", "횟수", 7, True),
              ("몇 명", "사람수", 7, True)])
 
 print()

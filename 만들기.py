@@ -116,6 +116,18 @@ ICONS = {
               '<path d="M8.5 10.8 15.5 6.6M8.5 13.2 15.5 17.4"/>'),
     "heart": ('<path d="M12 20.3S3.7 15.1 3.7 9.4c0-2.5 2-4.4 4.3-4.4 1.8 0 3.2 1 4 2.3.8-1.3 2.2-2.3 4-2.3'
               ' 2.3 0 4.3 1.9 4.3 4.4 0 5.7-8.3 10.9-8.3 10.9Z"/>'),
+    # 섹션 제목 앞 픽토그램 (주황 원 안에 흰색으로 들어갑니다)
+    # 세모는 무게가 오른쪽에 쏠려서, 가운데보다 아주 살짝만 오른쪽에 둔다
+    "play": ('<path d="M8.7 6.6 17.4 12l-8.7 5.4Z" fill="currentColor"'
+             ' stroke-linejoin="round"/>'),
+    "download": ('<path d="M12 4.6v9.6"/><path d="M8.4 10.8 12 14.4l3.6-3.6"/>'
+                 '<path d="M5 15.4v2.4c0 .9.7 1.6 1.6 1.6h10.8'
+                 'c.9 0 1.6-.7 1.6-1.6v-2.4"/>'),
+    # 반짝임은 테두리로 그리면 원 안에서 가늘게 사라진다. 흰색으로 꽉 채운다.
+    "sparkle": ('<path d="M12 4.4c.5 3.4 1.4 5.4 3.4 6.4 .8.4 1.5.7 2.2.9'
+                '-.7.2-1.4.5-2.2.9-2 1-2.9 3-3.4 6.4-.5-3.4-1.4-5.4-3.4-6.4'
+                '-.8-.4-1.5-.7-2.2-.9 .7-.2 1.4-.5 2.2-.9 2-1 2.9-3 3.4-6.4Z"'
+                ' fill="currentColor" stroke-linejoin="round"/>'),
 }
 
 
@@ -443,6 +455,37 @@ for f in vids:
                           dl=html.escape(label + ".mp4"), reel=reel_btn,
                           slow=slow_btn))
 
+# ── 곁방 페이지 안내 ('가이드만들기.py' 로 만든 guide/ 가 있을 때만 나옵니다) ──
+# 사람들이 아는 주소는 이 페이지 하나뿐이라, 다른 자료는 여기서 이어줍니다.
+GUIDE_DIR = os.path.join(HERE, "guide")
+GUIDE_LINK = {
+    "url": "guide/",
+    "thumb": "guide/thumb/circle-01.jpg",
+    "title": "따라 그리는 그림 과정",
+    "desc": ("동그라미 하나에서 시작하는 동물·곤충, 그리고 중장비. "
+             "한 칸씩 따라 그리는 과정 그림 13장 (가로형·세로형)"),
+}
+
+more_note = ""
+if os.path.exists(os.path.join(GUIDE_DIR, "index.html")) \
+        and os.path.exists(os.path.join(GUIDE_DIR, *GUIDE_LINK["thumb"].split("/")[1:])):
+    more_note = """
+  <section id="more">
+    <h2>{ico}이런 자료도 있어요</h2>
+    <a class="more-row" href="{url}">
+      <span class="more-thumb"><img src="{thumb}" alt="" loading="lazy" decoding="async"></span>
+      <span class="more-text">
+        <span class="more-t">{title}</span>
+        <span class="more-d">{desc}</span>
+      </span>
+      <span class="more-arrow">&#8594;</span>
+    </a>
+  </section>
+""".format(ico=icon("sparkle", 20, "sec-ico"),
+           url=html.escape(GUIDE_LINK["url"]),
+           thumb=html.escape(GUIDE_LINK["thumb"]),
+           title=html.escape(GUIDE_LINK["title"]),
+           desc=html.escape(GUIDE_LINK["desc"]))
 empty_note = "" if sheets else """      <div class="empty">
         <b>아직 도안 이미지가 없어요.</b>
         <p><code>drawing/도안이미지/</code> 폴더에 그림 파일을 넣고<br>
@@ -586,13 +629,25 @@ TPL = r"""<!doctype html>
   }
   .btn-ghost:hover { color:var(--ink); border-color:var(--ink); }
 
+  /* 섹션 제목. 앞에 픽토그램을 하나 두고 글씨를 굵게 해서
+     아래 줄글과 확실히 갈라 놓는다. (흐린 회색이면 본문에 묻힌다) */
   h2 {
-    font-size:14px; font-weight:600; letter-spacing:.02em; margin:0 0 20px;
-    padding-bottom:12px; border-bottom:1px solid var(--line); color:var(--muted);
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    font-size:16px; font-weight:700; letter-spacing:-.02em; margin:0 0 20px;
+    padding-bottom:12px; border-bottom:1px solid var(--line); color:var(--ink);
+  }
+  /* 앞머리를 딱 잡아 주는 동그란 표식 — 주황 원 안에 흰 픽토그램.
+     원 크기는 padding 으로 만든다. 페이지 전체가 box-sizing:border-box 라
+     그대로 두면 padding 이 그림을 파고들어 글자만 작아지므로 여기서만 되돌린다. */
+  h2 .sec-ico {
+    flex:none; box-sizing:content-box;
+    width:20px; height:20px; padding:3px;
+    background:var(--accent); color:#fff; border-radius:50%;
+    stroke-width:1.8;              /* 흰 선은 얇으면 주황 위에서 사라져 보인다 */
   }
   h2 .hint {
-    font-weight:400; letter-spacing:0; opacity:.72; margin-left:5px;
-    word-break:keep-all;
+    font-size:13px; font-weight:400; letter-spacing:0; color:var(--muted);
+    margin-left:-2px; word-break:keep-all;
   }
   section { margin-top:56px; }
 
@@ -653,6 +708,30 @@ TPL = r"""<!doctype html>
     background:#efeae1; padding:2px 6px; border-radius:4px;
   }
 
+  /* 곁방 페이지(그리기 과정)로 가는 길.
+     상자로 가두지 않고, 마감안내 페이지와 같은 '줄' 모양으로 둔다. */
+  #more .more-row {
+    display:flex; align-items:center; gap:20px;
+    padding:18px 2px; border-bottom:1px solid var(--line);
+    text-decoration:none; color:inherit;
+  }
+  #more .more-thumb {
+    flex:none; width:132px; aspect-ratio:1.4142/1; background:#fff;
+    border:1px solid var(--line); border-radius:4px; overflow:hidden;
+  }
+  #more .more-thumb img { width:100%; height:100%; object-fit:contain; display:block; }
+  #more .more-text { min-width:0; }
+  #more .more-t {
+    display:block; font-size:17px; font-weight:600; letter-spacing:-.02em;
+    transition:color .15s;
+  }
+  #more .more-row:hover .more-t { color:var(--accent); }
+  #more .more-d {
+    display:block; color:var(--muted); font-size:13.5px; margin-top:4px;
+    word-break:keep-all;
+  }
+  #more .more-arrow { margin-left:auto; color:var(--muted); font-size:15px; flex:none; }
+
   /* 맨 아래 인증샷 안내 — 상자로 가두지 않고 얇은 선으로만 구분한다 */
   #funnel {
     margin-top:74px; padding-top:44px; border-top:1px solid var(--line);
@@ -667,6 +746,7 @@ TPL = r"""<!doctype html>
   .funnel-note  { grid-column:1; grid-row:2; }
   .funnel-btns  { grid-column:1; grid-row:3; }
   .funnel-title {
+    display:block;                      /* 위 h2 의 flex 를 물려받지 않게 */
     font-size:25px; font-weight:700; line-height:1.35; letter-spacing:-.03em;
     color:var(--ink); margin:0; padding:0; border:0; text-align:left;
     text-wrap:balance; word-break:keep-all;
@@ -795,7 +875,14 @@ TPL = r"""<!doctype html>
       filter:drop-shadow(0 1px 4px rgba(0,0,0,.55));
     }
 
-    h2 .hint { display:block; margin:3px 0 0; font-size:12px; }
+    #more .more-row { gap:13px; padding:15px 2px; }
+    #more .more-thumb { width:96px; }
+    #more .more-t { font-size:14.5px; }
+    #more .more-d { font-size:12px; margin-top:3px; }
+    #more .more-arrow { font-size:13px; }
+
+    h2 { font-size:15px; }
+    h2 .hint { flex-basis:100%; margin:2px 0 0; font-size:12px; }
     #funnel { margin-top:48px; padding-top:32px; }
     .funnel { grid-template-columns:1fr; row-gap:22px; }
     .funnel-title, .steps, .funnel-note, .funnel-btns {
@@ -833,7 +920,7 @@ TPL = r"""<!doctype html>
   @page { size:A4; margin:0; }
   @media print {
     body { background:#fff; }
-    .topbar, header, .tools, #videos, #funnel, footer, figcaption, #toast { display:none !important; }
+    .topbar, header, .tools, #videos, #more, #funnel, footer, figcaption, #toast { display:none !important; }
     .wrap { max-width:none; padding:0; }
     section { margin:0; }
     h2 { display:none; }
@@ -863,20 +950,21 @@ TPL = r"""<!doctype html>
   </header>
 
   <section id="videos">
-    <h2>영상 보고 따라 그리기 <span class="hint">__VHINT__</span></h2>
+    <h2>__ICO_PLAY__영상 보고 따라 그리기 <span class="hint">__VHINT__</span></h2>
     <div class="clips">
 __CARDS__
     </div>
   </section>
 
   <section id="sheets">
-    <h2>도안 내려받기</h2>
+    <h2>__ICO_DOWN__도안 내려받기</h2>
     <div class="grid">
 __SHEETS__
     </div>
 __EMPTY__
   </section>
 
+__MORE__
   <section id="funnel">
     <div class="funnel">
       <h2 class="funnel-title">__F_TITLE__</h2>
@@ -1114,7 +1202,7 @@ __F_STEPS__
     var vidLabel = vidBtn.textContent;
     var vidFiles = null;                 // 불러와 둔 영상들. 두 번째 탭에서 쓴다
 
-    function readyLabel(n) { return '사진 앱에 담기 (' + n + '개)'; }
+    function readyLabel(n) { return '사진첩에 담기 (' + n + '개)'; }
 
     // PC — 예전 방식대로 하나씩 순서대로 내려받는다 (한 덩어리로 묶으면 버거워서)
     function downloadAll(links) {
@@ -1161,7 +1249,7 @@ __F_STEPS__
 
       if (vidFiles) {                    // 두 번째 탭 — 바로 공유창을 띄운다
         navigator.share({ files: vidFiles })
-          .then(function () { toast('사진 앱에 담았어요'); })
+          .then(function () { toast('사진첩에 담았어요'); })
           .catch(function (err) {
             if (!err || err.name !== 'AbortError') {
               toast('저장이 안 됐어요. 영상을 하나씩 받아주세요');
@@ -1242,33 +1330,79 @@ __F_STEPS__
     });
   }
 
+  // ---- 도안 전체 받기 --------------------------------------------------
+  // 휴대폰: 기기 공유창을 띄워 사진첩에 통째로 담는다.
+  //         zip 으로 받으면 '파일' 앱에 들어가 버려서, 압축을 풀 줄 모르면 못 쓴다.
+  //         도안 그림은 이미 페이지 안에 들어 있어서(data: 주소) 불러올 게 없다.
+  //         그래서 누른 그 순간 바로 공유창을 띄울 수 있다 — 한 번만 누르면 된다.
+  //         (영상은 파일을 받아와야 해서 두 번 눌러야 하는 것과 다르다)
+  // 컴퓨터: 예전대로 도안모음.zip 한 파일로 묶어서 내려받는다.
   var btn = document.getElementById('dl-all');
+
+  // 휴대폰에서는 zip 이 아니라 사진첩으로 바로 담기니, 이름도 그렇게 알려 준다.
+  // ('받기' 라고만 써 두면 zip 파일이 오는 줄 알고 안 누르는 분들이 있다)
+  if (window.matchMedia('(hover: none) and (pointer: coarse)').matches
+      && navigator.canShare) {
+    var n = document.querySelectorAll('.item a[download]').length;
+    if (n) btn.textContent = '도안 사진첩에 담기 (' + n + '장)';
+  }
+
+  function sheetList() {
+    var used = {}, out = [];
+    document.querySelectorAll('.item a[download]').forEach(function (a) {
+      var name = a.getAttribute('download');
+      if (used[name]) {
+        var dot = name.lastIndexOf('.');
+        name = name.slice(0, dot) + '-' + (++used[name]) + name.slice(dot);
+      } else { used[name] = 1; }
+      out.push({ name: name, data: bytesFromDataURI(a.getAttribute('href')) });
+    });
+    return out;
+  }
+
+  function zipSheets(entries) {
+    var url = URL.createObjectURL(makeZip(entries));
+    var a = document.createElement('a');
+    a.href = url; a.download = '도안모음.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    toast(entries.length + '장을 도안모음.zip 으로 저장했어요');
+  }
+
   btn.addEventListener('click', function () {
-    var links = document.querySelectorAll('.item a[download]');
-    if (!links.length) { toast('받을 도안이 아직 없어요'); return; }
-    btn.disabled = true;
+    if (!document.querySelectorAll('.item a[download]').length) {
+      toast('받을 도안이 아직 없어요'); return;
+    }
     var old = btn.textContent;
-    btn.textContent = '묶는 중…';
-    setTimeout(function () {
+    var onPhone = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+    // 여기서부터 공유창을 띄울 때까지는 기다리는 곳(await)이 없어야 한다.
+    // 중간에 한 번이라도 기다리면 아이폰이 '사용자가 누른 것' 으로 안 쳐준다.
+    if (onPhone && navigator.canShare) {
+      btn.disabled = true; btn.textContent = '준비 중…';
       try {
-        var used = {}, entries = [];
-        links.forEach(function (a) {
-          var name = a.getAttribute('download');
-          if (used[name]) {
-            var dot = name.lastIndexOf('.');
-            name = name.slice(0, dot) + '-' + (++used[name]) + name.slice(dot);
-          } else { used[name] = 1; }
-          entries.push({ name: name, data: bytesFromDataURI(a.getAttribute('href')) });
+        var files = sheetList().map(function (e) {
+          return new File([e.data], e.name, { type: 'image/png' });
         });
-        var url = URL.createObjectURL(makeZip(entries));
-        var a = document.createElement('a');
-        a.href = url; a.download = '도안모음.zip';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-        toast(entries.length + '장을 도안모음.zip 으로 저장했어요');
-      } catch (err) {
-        toast('저장에 실패했어요: ' + err.message);
-      }
+        if (navigator.canShare({ files: files })) {
+          navigator.share({ files: files })
+            .then(function () { toast('사진첩에 담았어요'); })
+            .catch(function (err) {
+              if (!err || err.name !== 'AbortError') {
+                toast('저장이 안 됐어요. 도안을 한 장씩 눌러 받아주세요');
+              }
+            })
+            .then(function () { btn.disabled = false; btn.textContent = old; });
+          return;
+        }
+      } catch (err) { /* 아래 zip 으로 내려간다 */ }
+      btn.disabled = false; btn.textContent = old;
+    }
+
+    btn.disabled = true; btn.textContent = '묶는 중…';
+    setTimeout(function () {
+      try { zipSheets(sheetList()); }
+      catch (err) { toast('저장에 실패했어요: ' + err.message); }
       btn.disabled = false; btn.textContent = old;
     }, 30);
   });
@@ -1363,6 +1497,7 @@ __F_STEPS__
         send({ name: 'sheet', sheet: cap ? cap.textContent.trim() : null });
         return;
       }
+      if (t.closest('#more'))       { send({ name: 'guide_go' });        return; }
       if (t.closest('#dl-all'))     { got++; send({ name: 'sheet_all' }); return; }
       if (t.closest('#dl-vids'))    { send({ name: 'video_all' });        return; }
       if (t.closest('a.vdl'))       { send({ name: 'video' });            return; }
@@ -1418,6 +1553,7 @@ page = (TPL
         .replace("__CARDS__", "\n".join(cards))
         .replace("__SHEETS__", "\n".join(sheets))
         .replace("__EMPTY__", empty_note)
+        .replace("__MORE__", more_note)
         .replace("__VHINT__", "(%s)" % html.escape(VIDEO_HINT))
         .replace("__CREDIT__", html.escape(CREDIT))
         .replace("__COPYRIGHT__", html.escape(COPYRIGHT))
@@ -1429,6 +1565,8 @@ page = (TPL
             % (i, "<br>".join(html.escape(part.strip())
                               for part in t.split("|")))
             for i, t in enumerate(FUNNEL_STEPS, 1)))
+        .replace("__ICO_PLAY__", icon("play", 20, "sec-ico"))
+        .replace("__ICO_DOWN__", icon("download", 20, "sec-ico"))
         .replace("__IG_ICON__", icon("instagram", 18))
         .replace("__SH_ICON__", icon("share", 18))
         .replace("__F_NOTE__", "".join(

@@ -3,6 +3,9 @@
 cd "$(dirname "$0")" || exit 1
 
 echo "1) 페이지 만드는 중…"
+# 그리기 과정 페이지를 먼저 만듭니다.
+# (도안 페이지가 'guide/' 를 보고 '이런 자료도 있어요' 줄을 넣기 때문에 순서가 중요합니다)
+python3 가이드만들기.py || { echo "그리기 과정 페이지 만들기 실패."; read -n 1 -s; exit 1; }
 python3 만들기.py || { echo "실패했어요."; read -n 1 -s; exit 1; }
 python3 표지만들기.py || { echo "표지 만들기 실패."; read -n 1 -s; exit 1; }
 python3 아이콘만들기.py || { echo "아이콘 만들기 실패."; read -n 1 -s; exit 1; }
@@ -24,5 +27,6 @@ fi
 echo
 echo "완료! 1~2분 뒤 아래 주소에 반영됩니다."
 echo "https://luckyyymommy.com/drawing/"
+echo "https://luckyyymommy.com/drawing/guide/   (그리기 과정)"
 echo
 echo "이 창은 닫으셔도 됩니다."
