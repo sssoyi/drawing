@@ -4,7 +4,7 @@
 
 사용법:  python3 만들기.py     (또는 '페이지만들기.command' 더블클릭)
 
-- 도안이미지/ 폴더에 있는 그림을 한 장씩 A4 페이지로 만들어 넣습니다.
+- 도안이미지/ 폴더의 완성 A4 PNG를 크기·문구 변경 없이 그대로 넣습니다.
 - 옆에 있는 .MP4 영상을 '영상 보기' 칸에 넣습니다. (포스터/ 폴더의 같은 이름 jpg를 썸네일로 사용)
 - 결과물: 공유페이지.html  (이미지가 파일 안에 들어있어서 이 파일 하나만 보내도 그림은 다 보입니다.
   영상까지 보이게 하려면 drawing 폴더를 통째로 공유하세요.)
@@ -55,7 +55,7 @@ print("나눔 마감일: %s — 이 날 0시에 닫힙니다. 즉 %s 까지 열�
 TITLE_TOP = "엄마가 먼저 찾는"
 TITLE_MAIN = "럭키마미 그림 도안"
 PAGE_TITLE = (TITLE_TOP + " " + TITLE_MAIN).replace("*", "")  # 브라우저 탭 이름
-PAGE_SUB = ('<span class="cats">공룡 · 바다동물 · 중장비 · 긴급차량 · 도형</span>'
+PAGE_SUB = ('<span class="cats">공룡 · 바다동물 · 중장비 · 긴급차량 · 도형 · 공주</span>'
             "고민 없이 바로 출력해서 놀아주는 엄마표 그림놀이!<br>"
             "릴스 영상 보며 따라 그리면 더 재미있어요.")
 # 섹션 제목 옆 작은 안내
@@ -68,7 +68,7 @@ CREDIT = "@luckyyy.mommy"
 PAGE_URL = "https://luckyyymommy.com/drawing/"
 OG_IMAGE = PAGE_URL + "og.png"
 OG_VERSION = "3"   # 표지를 새로 만들면 이 숫자를 올리세요. 카톡이 옛 그림을 계속 물고 있습니다.
-OG_DESC = ("공룡 · 바다동물 · 중장비 · 긴급차량 · 탈것 도안을 무료로 나눕니다. "
+OG_DESC = ("공룡 · 바다동물 · 중장비 · 긴급차량 · 탈것 · 공주 도안을 무료로 나눕니다. "
            "바로 출력해서 아이와 함께 그려보세요.")
 # 맨 아래 저작권 문구. " | " 자리에서 줄이 바뀝니다.
 COPYRIGHT = "ⓒ 2026 luckyyy.mommy. All rights reserved."
@@ -174,9 +174,10 @@ SECTIONS = [
     ("공룡", ["티라노사우루스", "브라키오사우루스", "스테고사우루스", "트리케라톱스",
              "안킬로사우루스", "파키케팔로사우루스", "프테라노돈"]),
     ("바다동물", ["고래", "상어", "문어", "가오리", "물개"]),
-    ("중장비", ["포크레인", "불도저", "덤프트럭", "래미콘"]),
+    ("중장비", ["포크레인", "불도저", "덤프트럭", "레미콘"]),
     ("긴급차량", ["경찰차", "구급차", "소방차"]),
     ("탈것", ["기차", "배", "비행기", "자전거"]),
+    ("공주 · 왕자", ["공주", "왕자", "백설공주", "인어공주", "라푼젤"]),
 ]
 
 # 영상 노출 순서와 제목. (파일명 → 화면에 보일 제목)
@@ -370,19 +371,14 @@ try:
     for f in files:
         src = os.path.join(IMG_DIR, f)
         ko = pretty_title(f)
+        ko = "레미콘" if ko == "래미콘" else ko
         title = html.escape(ko)
         en = ENGLISH.get(nfc(ko), "")
 
-        # 제목까지 넣은 A4 한 장을 만들어 그걸 화면에도 쓰고 받기에도 쓴다.
-        a4 = os.path.join(workdir, "a4-" + os.path.splitext(f)[0] + ".png")
-        try:
-            made = compose_a4(src, ko, en, a4)
-        except Exception as e:
-            made, a4_err = False, e
-            print("  ※ %s : A4 만들기 실패(%s). 그림만 넣습니다." % (ko, e))
-        uri = data_uri(a4 if made else web_copy(src, workdir))
-
-        dname = html.escape(ko + ".png" if made else download_name(f))
+        # 최종 도안은 이미 제목·저작권이 포함된 A4 300 DPI PNG입니다.
+        # 재조판/축소하지 않아 웹에서 받는 파일과 승인한 파일을 동일하게 유지합니다.
+        uri = data_uri(src)
+        dname = html.escape(ko + ".png")
         by_title[nfc(ko)] = """      <figure class="item">
         <div class="sheet"><img src="{uri}" alt="{title}"></div>
         <figcaption>
@@ -454,6 +450,24 @@ for f in vids:
       </article>""".format(pos=pos, src=quote(prefix) + quote(f), label=label,
                           dl=html.escape(label + ".mp4"), reel=reel_btn,
                           slow=slow_btn))
+
+# 원본 영상 파일이 없는 공주 시리즈는 사용자가 제공한 릴스로 연결합니다.
+REEL_ONLY = [
+    ("princess", "공주 그리기", "https://www.instagram.com/p/DfW5lU0T3Wf/"),
+    ("prince", "왕자 그리기", "https://www.instagram.com/p/DfZa92YT9At/"),
+    ("snow-white", "백설공주 그리기", "https://www.instagram.com/p/DfjyHg5Thfe/"),
+    ("mermaid", "인어공주 그리기", "https://www.instagram.com/p/Dfo6PGLzzNh/"),
+]
+for stem, label, url in REEL_ONLY:
+    cards.append("""      <article class="clip">
+        <div class="vwrap">
+          <a href="{url}" target="_blank" rel="noopener" aria-label="{label} 릴스 보기"><img class="reel-preview" src="{poster}" alt="{label}" loading="lazy"></a>
+        </div>
+        <h3>{label}</h3>
+        <div class="clip-acts">
+          <a class="btn-ghost" href="{url}" target="_blank" rel="noopener">릴스 보기</a>
+        </div>
+      </article>""".format(url=html.escape(url),label=html.escape(label),poster=data_uri(os.path.join(POSTER_DIR,stem+'.jpg'))))
 
 # ── 곁방 페이지 안내 ('가이드만들기.py' 로 만든 guide/ 가 있을 때만 나옵니다) ──
 # 사람들이 아는 주소는 이 페이지 하나뿐이라, 다른 자료는 여기서 이어줍니다.
@@ -658,6 +672,10 @@ TPL = r"""<!doctype html>
   .clip video {
     width:100%; aspect-ratio:9/16; object-fit:cover; display:block;
     border-radius:14px; background:#111; border:1px solid var(--line);
+  }
+  .clip .reel-preview {
+    width:100%; aspect-ratio:9/16; object-fit:contain; display:block;
+    border-radius:14px; background:#fff; border:1px solid var(--line);
   }
   .clip h3 {
     font-size:14px; font-weight:500; margin:10px 2px 0;
@@ -1548,7 +1566,7 @@ page = (TPL
         .replace("__OG_DESC__", html.escape(OG_DESC))
         .replace("__SUB__", PAGE_SUB)
         .replace("__COUNT__", str(len(by_title)))
-        .replace("__VCOUNT__", str(len(cards)))
+        .replace("__VCOUNT__", str(len(vids)))
         .replace("__VSIZE__", "%.0fMB" % (vid_bytes / 1024 / 1024))
         .replace("__CARDS__", "\n".join(cards))
         .replace("__SHEETS__", "\n".join(sheets))
