@@ -460,7 +460,7 @@ REEL_ONLY = [
 ]
 for stem, label, url in REEL_ONLY:
     cards.append("""      <article class="clip">
-        <div class="vwrap">
+        <div class="vwrap reel-link">
           <a href="{url}" target="_blank" rel="noopener" aria-label="{label} 릴스 보기"><img class="reel-preview" src="{poster}" alt="{label}" loading="lazy"></a>
         </div>
         <h3>{label}</h3>
@@ -673,6 +673,7 @@ TPL = r"""<!doctype html>
     width:100%; aspect-ratio:9/16; object-fit:cover; display:block;
     border-radius:14px; background:#111; border:1px solid var(--line);
   }
+  .reel-link::after { pointer-events:none; }
   .clip .reel-preview {
     width:100%; aspect-ratio:9/16; object-fit:contain; display:block;
     border-radius:14px; background:#fff; border:1px solid var(--line);
