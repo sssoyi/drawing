@@ -694,7 +694,7 @@ TPL = r"""<!doctype html>
     border-color:var(--ink); background:rgba(28,26,23,.045);
   }
 
-  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:28px 24px; }
+  .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px 24px; }
   .item { margin:0; min-width:0; }   /* 긴 제목이 칸 너비를 밀지 않게 */
   .group {
     grid-column:1/-1; margin:34px 0 2px; font-size:26px; font-weight:600;
@@ -968,12 +968,7 @@ TPL = r"""<!doctype html>
     </div>
   </header>
 
-  <section id="videos">
-    <h2>__ICO_PLAY__영상 보고 따라 그리기 <span class="hint">__VHINT__</span></h2>
-    <div class="clips">
-__CARDS__
-    </div>
-  </section>
+
 
   <section id="sheets">
     <h2>__ICO_DOWN__도안 내려받기</h2>
@@ -1003,6 +998,13 @@ __F_STEPS__
           </div>
         </span>
       </div>
+    </div>
+  </section>
+
+  <section id="videos">
+    <h2>__ICO_PLAY__영상 보고 따라 그리기 <span class="hint">__VHINT__</span></h2>
+    <div class="clips">
+__CARDS__
     </div>
   </section>
 
