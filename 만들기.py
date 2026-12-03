@@ -970,6 +970,15 @@ __SHEETS__
 __EMPTY__
   </section>
 
+  <section id="videos">
+    <h2>__ICO_PLAY__영상 보고 따라 그리기 <span class="hint">__VHINT__</span></h2>
+    <div class="clips">
+__CARDS__
+    </div>
+  </section>
+
+__MORE__
+
   <section id="funnel">
     <div class="funnel">
       <h2 class="funnel-title">__F_TITLE__</h2>
@@ -991,15 +1000,6 @@ __F_STEPS__
       </div>
     </div>
   </section>
-
-  <section id="videos">
-    <h2>__ICO_PLAY__영상 보고 따라 그리기 <span class="hint">__VHINT__</span></h2>
-    <div class="clips">
-__CARDS__
-    </div>
-  </section>
-
-__MORE__
 
   <footer>
     <p class="ig">__CREDIT__</p>
