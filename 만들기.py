@@ -183,6 +183,11 @@ SECTIONS = [
 # 영상 노출 순서와 제목. (파일명 → 화면에 보일 제목)
 # 영상을 추가하면 여기에 한 줄만 넣으면 됩니다. 없으면 파일명이 그대로 제목이 돼요.
 VIDEO_LABEL = {
+    "princess": "공주 그리기",
+    "prince": "왕자 그리기",
+    "snow-white": "백설공주 그리기",
+    "mermaid": "인어공주 그리기",
+
     "dino-1": "공룡 그리기 1탄",
     "dino-2": "공룡 그리기 2탄",
     "sea": "바다동물 그리기",
@@ -194,12 +199,17 @@ VIDEO_LABEL = {
     "바다동물": "바다동물 그리기", "중장비": "중장비 그리기",
     "경찰차소방차": "경찰차 · 구급차 · 소방차", "도형": "도형으로 그리기",
 }
-VIDEO_ORDER = ["dino-1", "dino-2", "sea", "machine", "emergency", "shapes",
+VIDEO_ORDER = ["dino-1", "dino-2", "sea", "machine", "emergency", "shapes", "princess", "prince", "snow-white", "mermaid",
                "공룡1", "공룡2", "바다동물", "중장비", "경찰차소방차", "도형"]
 
 # 영상별 인스타 릴스 주소. 적어두면 영상 아래 '릴스 보기' 버튼이 생깁니다.
 # 주소를 안 적은 영상은 버튼이 안 나옵니다.
 VIDEO_LINK = {
+    "princess": "https://www.instagram.com/p/DfW5lU0T3Wf/",
+    "prince": "https://www.instagram.com/p/DfZa92YT9At/",
+    "snow-white": "https://www.instagram.com/p/DfjyHg5Thfe/",
+    "mermaid": "https://www.instagram.com/p/Dfo6PGLzzNh/",
+
     "dino-1":    "https://www.instagram.com/reel/DcdeLm5TwRV/",   # 공룡 그리기 1탄
     "dino-2":    "https://www.instagram.com/reel/DchpLBizemH/",   # 공룡 그리기 2탄
     "sea":       "https://www.instagram.com/reel/DbrXfQxTCCK/",   # 바다동물 그리기
@@ -450,24 +460,6 @@ for f in vids:
       </article>""".format(pos=pos, src=quote(prefix) + quote(f), label=label,
                           dl=html.escape(label + ".mp4"), reel=reel_btn,
                           slow=slow_btn))
-
-# 원본 영상 파일이 없는 공주 시리즈는 사용자가 제공한 릴스로 연결합니다.
-REEL_ONLY = [
-    ("princess", "공주 그리기", "https://www.instagram.com/p/DfW5lU0T3Wf/"),
-    ("prince", "왕자 그리기", "https://www.instagram.com/p/DfZa92YT9At/"),
-    ("snow-white", "백설공주 그리기", "https://www.instagram.com/p/DfjyHg5Thfe/"),
-    ("mermaid", "인어공주 그리기", "https://www.instagram.com/p/Dfo6PGLzzNh/"),
-]
-for stem, label, url in REEL_ONLY:
-    cards.append("""      <article class="clip">
-        <div class="vwrap reel-link">
-          <a href="{url}" target="_blank" rel="noopener" aria-label="{label} 릴스 보기"><img class="reel-preview" src="{poster}" alt="{label}" loading="lazy"></a>
-        </div>
-        <h3>{label}</h3>
-        <div class="clip-acts">
-          <a class="btn-ghost" href="{url}" target="_blank" rel="noopener">릴스 보기</a>
-        </div>
-      </article>""".format(url=html.escape(url),label=html.escape(label),poster=data_uri(os.path.join(POSTER_DIR,stem+'.jpg'))))
 
 # ── 곁방 페이지 안내 ('가이드만들기.py' 로 만든 guide/ 가 있을 때만 나옵니다) ──
 # 사람들이 아는 주소는 이 페이지 하나뿐이라, 다른 자료는 여기서 이어줍니다.
