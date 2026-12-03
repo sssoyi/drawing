@@ -1104,6 +1104,7 @@ __F_STEPS__
       if (ev.target.closest('.clip-acts')) return;   // 받기·릴스 버튼은 그대로 두기
       if (!small.matches) return;              // 넓은 화면은 원래대로 인라인 재생
       var v = clip.querySelector('video');
+      if (!v) return;  // 릴스 링크 카드는 원래 링크로 이동
       var s = v.querySelector('source');
       if (s) openViewer(s.getAttribute('src'), v.dataset.title);
     });
