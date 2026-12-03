@@ -970,7 +970,6 @@ __SHEETS__
 __EMPTY__
   </section>
 
-__MORE__
   <section id="funnel">
     <div class="funnel">
       <h2 class="funnel-title">__F_TITLE__</h2>
@@ -999,6 +998,8 @@ __F_STEPS__
 __CARDS__
     </div>
   </section>
+
+__MORE__
 
   <footer>
     <p class="ig">__CREDIT__</p>
