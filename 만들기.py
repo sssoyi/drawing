@@ -393,9 +393,9 @@ try:
         <div class="sheet"><img src="{uri}" alt="{title}"></div>
         <figcaption>
           <span class="cap-name">{title}</span>
-          <a class="btn-ghost" download="{dname}">받기</a>
+          <a class="btn-ghost" download="{dname}" data-file="{file_url}">받기</a>
         </figcaption>
-      </figure>""".format(uri=uri, title=title, dname=dname)
+      </figure>""".format(uri=uri, title=title, dname=dname, file_url=html.escape("도안이미지/" + quote(f)))
 finally:
     shutil.rmtree(workdir, ignore_errors=True)
 
@@ -958,6 +958,12 @@ TPL = r"""<!doctype html>
       <button class="btn" id="dl-all">도안 전체 받기 (__COUNT__장)</button>
       <button class="btn btn-line" id="dl-vids">영상 전체 받기 (__VCOUNT__개 · __VSIZE__)</button>
     </div>
+    <p id="android-download-help" hidden style="font-size:14px;line-height:1.7">
+      도안을 이미지로 한 장씩 내려받아요. 이 화면을 열어두세요.<br>
+      여러 파일 다운로드를 묻는 창이 나오면 <strong>허용</strong>을 눌러주세요.<br>
+      받은 그림은 <strong>갤러리 → 앨범 → Download(다운로드)</strong>에서 확인해 주세요.<br>
+      인스타 안에서 안 되면 Chrome이나 삼성 인터넷으로 열어주세요.
+    </p>
   </header>
 
 
@@ -1264,7 +1270,7 @@ __F_STEPS__
 
       if (vidFiles) {                    // 두 번째 탭 — 바로 공유창을 띄운다
         navigator.share({ files: vidFiles })
-          .then(function () { toast('사진첩에 담았어요'); })
+          .then(function () { toast('공유창에서 선택한 작업을 완료했어요'); })
           .catch(function (err) {
             if (!err || err.name !== 'AbortError') {
               toast('저장이 안 됐어요. 영상을 하나씩 받아주세요');
@@ -1346,19 +1352,16 @@ __F_STEPS__
   }
 
   // ---- 도안 전체 받기 --------------------------------------------------
-  // 휴대폰: 기기 공유창을 띄워 사진첩에 통째로 담는다.
-  //         zip 으로 받으면 '파일' 앱에 들어가 버려서, 압축을 풀 줄 모르면 못 쓴다.
-  //         도안 그림은 이미 페이지 안에 들어 있어서(data: 주소) 불러올 게 없다.
-  //         그래서 누른 그 순간 바로 공유창을 띄울 수 있다 — 한 번만 누르면 된다.
-  //         (영상은 파일을 받아와야 해서 두 번 눌러야 하는 것과 다르다)
-  // 컴퓨터: 예전대로 도안모음.zip 한 파일로 묶어서 내려받는다.
+  // iPhone/iPad만 파일 공유창을 사용한다. Android는 이미지 파일을 순서대로 직접 받는다.
   var btn = document.getElementById('dl-all');
-
-  // 휴대폰에서는 zip 이 아니라 사진첩으로 바로 담기니, 이름도 그렇게 알려 준다.
-  // ('받기' 라고만 써 두면 zip 파일이 오는 줄 알고 안 누르는 분들이 있다)
-  if (window.matchMedia('(hover: none) and (pointer: coarse)').matches
-      && navigator.canShare) {
-    var n = document.querySelectorAll('.item a[download]').length;
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  var isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var n = document.querySelectorAll('.item a[download]').length;
+  if (isAndroid) {
+    if (n) btn.textContent = '도안 이미지 전체 받기 (' + n + '장)';
+    document.getElementById('android-download-help').hidden = false;
+  } else if (isAppleMobile && navigator.canShare && navigator.share) {
     if (n) btn.textContent = '도안 사진첩에 담기 (' + n + '장)';
   }
 
@@ -1381,7 +1384,7 @@ __F_STEPS__
     a.href = url; a.download = '도안모음.zip';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    toast(entries.length + '장을 도안모음.zip 으로 저장했어요');
+    toast('도안모음.zip 다운로드를 요청했어요');
   }
 
   btn.addEventListener('click', function () {
@@ -1389,11 +1392,32 @@ __F_STEPS__
       toast('받을 도안이 아직 없어요'); return;
     }
     var old = btn.textContent;
-    var onPhone = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    if (isAndroid) {
+      var links = [].slice.call(document.querySelectorAll('.item a[download]'));
+      var index = 0;
+      btn.disabled = true;
+      function nextImage() {
+        var src = links[index];
+        var link = document.createElement('a');
+        link.href = location.protocol === 'file:' ? src.href : src.getAttribute('data-file');
+        link.download = src.getAttribute('download');
+        document.body.appendChild(link); link.click(); link.remove();
+        index++;
+        btn.textContent = '다운로드 요청 중… (' + index + '/' + links.length + ')';
+        if (index < links.length) {
+          setTimeout(nextImage, 1500);
+        } else {
+          btn.disabled = false; btn.textContent = old;
+          toast('다운로드를 요청했어요. 갤러리에서 받은 장수를 확인해 주세요');
+        }
+      }
+      nextImage();
+      return;
+    }
 
     // 여기서부터 공유창을 띄울 때까지는 기다리는 곳(await)이 없어야 한다.
     // 중간에 한 번이라도 기다리면 아이폰이 '사용자가 누른 것' 으로 안 쳐준다.
-    if (onPhone && navigator.canShare) {
+    if (isAppleMobile && navigator.canShare && navigator.share) {
       btn.disabled = true; btn.textContent = '준비 중…';
       try {
         var files = sheetList().map(function (e) {
@@ -1401,7 +1425,7 @@ __F_STEPS__
         });
         if (navigator.canShare({ files: files })) {
           navigator.share({ files: files })
-            .then(function () { toast('사진첩에 담았어요'); })
+            .then(function () { toast('공유창에서 선택한 작업을 완료했어요'); })
             .catch(function (err) {
               if (!err || err.name !== 'AbortError') {
                 toast('저장이 안 됐어요. 도안을 한 장씩 눌러 받아주세요');
